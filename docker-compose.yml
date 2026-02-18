@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/db:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  app:
+    image: nextcloud:apache
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "0.0.0.0:8080:80"   # Только локально
+    env_file:
+      - .env
+    volumes:
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/app/html:/var/www/html
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/app/config:/var/www/html/config
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/app/custom_apps:/var/www/html/custom_apps
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/data:/var/www/html/data
+
+  cron:
+    image: nextcloud:apache
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/app/html:/var/www/html
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/app/config:/var/www/html/config
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/app/custom_apps:/var/www/html/custom_apps
+      - /srv/dev-disk-by-uuid-97a3bbe5-63a2-47c8-9733-e5052e86584b/next/data:/var/www/html/data
+
